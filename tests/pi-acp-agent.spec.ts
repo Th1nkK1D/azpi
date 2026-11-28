@@ -1388,7 +1388,13 @@ describe("createAgentApp", () => {
       sessionFactory: async () => ({ session: mockSession }),
     });
 
-    await client().connectWith(app, (ctx) => ctx.request("session/new", newSessionReq()));
+    await client().connectWith(app, async (ctx) => {
+      await ctx.request("initialize", {
+        protocolVersion: PROTOCOL_VERSION,
+        clientCapabilities: {},
+      });
+      return ctx.request("session/new", newSessionReq());
+    });
     await Bun.sleep(10);
 
     expect(mockSession.dispose).toHaveBeenCalled();
